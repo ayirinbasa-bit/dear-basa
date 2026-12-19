@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dear basa tengil</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;600;700&display=swap');
+
+    :root {
+      --black: #101510;
+      --dark: #17231a;
+      --forest: #203e2a;
+      --green: #47764e;
+      --light-green: #a9c7a5;
+      --pale-green: #dce9d8;
+      --white: #f8faf6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 35%, #203b29 0%, transparent 65%),
+        var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 18px;
+      position: relative;
+    }
+
+    /* CHESSBOARD BACKGROUND */
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(45deg, rgba(100,145,105,.035) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(100,145,105,.035) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(100,145,105,.035) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(100,145,105,.035) 75%);
+      background-size: 70px 70px;
+      background-position: 0 0, 0 35px, 35px -35px, -35px 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      padding: 55px 30px 35px;
+      border: 1px solid rgba(169,199,165,.22);
+      border-radius: 24px;
+      background: rgba(15, 25, 17, .88);
+      box-shadow: 0 20px 80px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    .page::before {
+      content: "♟";
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      color: rgba(169,199,165,.18);
+      font-size: 25px;
+    }
+
+    .page::after {
+      content: "♞";
+      position: absolute;
+      right: 22px;
+      bottom: 18px;
+      color: rgba(169,199,165,.18);
+      font-size: 25px;
+    }
+
+    .eyebrow {
+      color: var(--light-green);
+      font-size: 10px;
+      letter-spacing: 4px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 7vw, 54px);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--light-green);
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-bottom: 35px;
+    }
+
+    /* CHESS SYMBOL */
+
+    .king {
+      font-family: 'Times New Roman', serif;
+      font-size: 50px;
+      color: var(--pale-green);
+      margin: 15px 0 20px;
+      text-shadow: 0 0 20px rgba(169,199,165,.2);
+    }
+
+    /* COUNTER */
+
+    .counter-wrap {
+      margin: 20px auto 12px;
+    }
+
+    .counter {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(75px, 15vw, 115px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--pale-green);
+      text-shadow: 0 0 35px rgba(169,199,165,.17);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .counter-label {
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--light-green);
+      margin-top: 12px;
+    }
+
+    .achievement {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: var(--white);
+      margin-top: 27px;
+      letter-spacing: 1px;
+    }
+
+    .message {
+      color: #c3d4bf;
+      font-size: 12px;
+      line-height: 2;
+      margin: 15px 0 30px;
+    }
+
+    /* BUTTONS */
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 25px 0 35px;
+    }
+
+    button {
+      border: 1px solid var(--green);
+      padding: 13px 19px;
+      border-radius: 7px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: .25s ease;
+    }
+
+    .primary {
+      background: var(--green);
+      color: white;
+    }
+
+    .secondary {
+      background: transparent;
+      color: var(--pale-green);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 20px rgba(71,118,78,.25);
+      background: var(--light-green);
+      color: var(--black);
+    }
+
+    .footer {
+      color: #78947a;
+      font-size: 9px;
+      letter-spacing: 3px;
+      margin-top: 10px;
+    }
+
+    /* FLOWER GARDEN */
+
+    .flower-garden {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 23px;
+      height: 135px;
+      margin: 5px auto 10px;
+    }
+
+    .flower {
+      position: relative;
+      width: 58px;
+      height: 115px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      transform-origin: bottom center;
+      animation: sway 3.5s ease-in-out infinite;
+    }
+
+    .flower:nth-child(2) {
+      animation-delay: .5s;
+      transform: scale(.95);
+    }
+
+    .flower:nth-child(3) {
+      animation-delay: 1s;
+      transform: scale(.88);
+    }
+
+    .flower-head {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 49px;
+      height: 49px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #315c42 0 17%, transparent 18%),
+        radial-gradient(circle at 50% 5%, #fff 0 25%, transparent 26%),
+        radial-gradient(circle at 95% 35%, #fff 0 25%, transparent 26%),
+        radial-gradient(circle at 80% 90%, #fff 0 25%, transparent 26%),
+        radial-gradient(circle at 20% 90%, #fff 0 25%, transparent 26%),
+        radial-gradient(circle at 5% 35%, #fff 0 25%, transparent 26%);
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,.35));
+    }
+
+    .flower-head::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #315c42 0 18%, #dcebdc 19% 30%, transparent 31%);
+    }
+
+    .flower-head::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #193c2a;
+      left: 17px;
+      top: 21px;
+      box-shadow: 10px 0 #193c2a;
+    }
+
+    .stem {
+      position: absolute;
+      top: 43px;
+      left: 50%;
+      width: 5px;
+      height: 61px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #23452e, #59865b, #23452e);
+      transform: translateX(-50%);
+    }
+
+    .leaf {
+      position: absolute;
+      width: 19px;
+      height: 10px;
+      background: #477a50;
+      border-radius: 100% 0 100% 0;
+      top: 70px;
+      left: 30px;
+      transform: rotate(-20deg);
+    }
+
+    .leaf.left {
+      left: 8px;
+      top: 83px;
+      transform: rotate(195deg);
+    }
+
+    .flower-pot {
+      position: absolute;
+      bottom: 0;
+      width: 31px;
+      height: 19px;
+      background: linear-gradient(90deg, #1b3422, #365b3b, #1b3422);
+      clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+      border-radius: 0 0 4px 4px;
+    }
+
+    @keyframes sway {
+      0%, 100% { rotate: -3deg; }
+      50% { rotate: 3deg; }
+    }
+
+    /* LETTER MODAL */
+
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.78);
+      backdrop-filter: blur(7px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .letter-overlay.show {
+      display: flex;
+      animation: fadeIn .3s ease;
+    }
+
+    .letter {
+      position: relative;
+      background: #e4ecdf;
+      color: #1a3020;
+      width: 100%;
+      max-width: 470px;
+      padding: 40px 32px;
+      border-radius: 12px;
+      box-shadow: 0 20px 70px rgba(0,0,0,.5);
+      text-align: left;
+      animation: letterPop .4s ease;
+      overflow: hidden;
+    }
+
+    .letter::before {
+      content: "♜";
+      position: absolute;
+      top: 12px;
+      right: 18px;
+      font-size: 34px;
+      color: rgba(32,62,42,.17);
+    }
+
+    .letter::after {
+      content: "♟";
+      position: absolute;
+      bottom: 12px;
+      left: 18px;
+      font-size: 30px;
+      color: rgba(32,62,42,.17);
+    }
+
+    .letter h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 27px;
+      margin-bottom: 25px;
+      color: #203e2a;
+    }
+
+    .letter p {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      line-height: 2.1;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .letter-signature {
+      font-family: 'Playfair Display', serif !important;
+      font-size: 16px !important;
+      font-style: italic;
+      color: #315c42;
+      margin-top: 25px;
+    }
+
+    .letter-close {
+      display: block;
+      margin: 25px auto 0;
+      background: #203e2a;
+      color: white;
+      border: none;
+    }
+
+    /* CONFETTI */
+
+    .confetti {
+      position: fixed;
+      top: -15px;
+      width: 8px;
+      height: 12px;
+      z-index: 20;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes letterPop {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 520px) {
+      .page {
+        padding: 45px 18px 30px;
+      }
+
+      .flower-garden {
+        gap: 12px;
+        transform: scale(.9);
+      }
+
+      .achievement {
+        font-size: 21px;
+      }
+
+      .buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .buttons button {
+        width: 100%;
+        max-width: 250px;
+      }
+
+      .letter {
+        padding: 35px 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="page">
+
+    <div class="eyebrow">DEAREST BASA ♡</div>
+
+    <div class="king">♔</div>
+
+    <h1>hihuuu yayy!!</h1>
+
+    <div class="subtitle">
+      a little celebration for your big achievement
+    </div>
+
+    <div class="counter-wrap">
+      <div class="counter" id="counter">0</div>
+      <div class="counter-label">CHESS POINTS</div>
+    </div>
+
+    <div class="achievement">YOU DID IT!! 🎉</div>
+
+    <p class="message">
+      selamat yah bayi tengilkuuu!<br>
+    </p>
+
+    <!-- WHITE FLOWERS -->
+
+    <div class="flower-garden">
+
+      <div class="flower">
+        <div class="flower-head"></div>
+        <div class="stem"></div>
+        <div class="leaf"></div>
+        <div class="leaf left"></div>
+        <div class="flower-pot"></div>
+      </div>
+
+      <div class="flower">
+        <div class="flower-head"></div>
+        <div class="stem"></div>
+        <div class="leaf"></div>
+        <div class="leaf left"></div>
+        <div class="flower-pot"></div>
+      </div>
+
+      <div class="flower">
+        <div class="flower-head"></div>
+        <div class="stem"></div>
+        <div class="leaf"></div>
+        <div class="leaf left"></div>
+        <div class="flower-pot"></div>
+      </div>
+
+    </div>
+
+    <div class="buttons">
+      <button class="primary" onclick="celebrate()">
+        CELEBRATE AGAIN ♟
+      </button>
+
+      <button class="secondary" onclick="openLetter()">
+        OPEN YOUR LETTER ♡
+      </button>
+    </div>
+
+    <div class="footer">
+      FROM YOUR COOLEST WIFE, AYI
+    </div>
+
+  </main>
+
+  <!-- LETTER -->
+
+  <div class="letter-overlay" id="letterOverlay"
+       onclick="outsideClose(event)">
+
+    <div class="letter">
+
+      <h2>HI HIII Basa, ♡</h2>
+
+      <p>i just wanted to make something special
+to celebrate your little achievement heheh ♡</p>
+
+      <p>CIEEE sudah 800 points ajaa,
+sudah keluar dari dahsyatnya enam ratus naik turun itu.
+i know itu semua hasil dari effort, patience, 
+dan tepuk jidat berpuluh kali kamu ya basa.
+ </p>
+
+      <p>im so proud of youuuu cintaa!
+        selamaat sayanggkuu dan tolong dikurangi 
+        yaaa mukul jidatnyaa :p</p>
+
+      <p class="letter-signature">
+        With love,<br>
+        your favorite rival.
+      </p>
+
+      <button class="letter-close" onclick="closeLetter()">
+        CLOSE LETTER ♟
+      </button>
+
+    </div>
+  </div>
+
+  <script>
+    const counter = document.getElementById("counter");
+    const target = 800;
+
+    function countUp() {
+      let current = 0;
+      const duration = 2200;
+      const startTime = performance.now();
+
+      function update(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+
+        // Smooth ease-out animation
+        const eased = 1 - Math.pow(1 - progress, 4);
+
+        current = Math.floor(eased * target);
+        counter.textContent = current;
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          counter.textContent = target;
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    function confettiEffect() {
+      const colors = [
+        "#203e2a",
+        "#47764e",
+        "#a9c7a5",
+        "#dce9d8",
+        "#f8faf6"
+      ];
+
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.classList.add("confetti");
+
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor =
+          colors[Math.floor(Math.random() * colors.length)];
+
+        piece.style.animationDuration =
+          (2 + Math.random() * 3) + "s";
+
+        piece.style.animationDelay =
+          Math.random() * .8 + "s";
+
+        piece.style.borderRadius =
+          Math.random() > .5 ? "50%" : "2px";
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 6000);
+      }
+    }
+
+    function celebrate() {
+      counter.textContent = "0";
+      countUp();
+      confettiEffect();
+    }
+
+    function openLetter() {
+      document.getElementById("letterOverlay")
+        .classList.add("show");
+    }
+
+    function closeLetter() {
+      document.getElementById("letterOverlay")
+        .classList.remove("show");
+    }
+
+    function outsideClose(event) {
+      if (event.target.id === "letterOverlay") {
+        closeLetter();
+      }
+    }
+
+    // Run celebration when page loads
+    window.addEventListener("load", () => {
+      countUp();
+      confettiEffect();
+    });
+
+    // Close letter with Escape key
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeLetter();
+      }
+    });
+  </script>
+
+</body>
+</html>
